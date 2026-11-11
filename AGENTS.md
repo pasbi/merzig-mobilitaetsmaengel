@@ -17,6 +17,7 @@ Keine Build-Schritte, keine Abhängigkeiten außer Leaflet per CDN.
 - Der Workflow läuft bei Issue-Ereignissen, bei Push nach `karte/` und stündlich; Läufe werden nacheinander abgearbeitet, nicht abgebrochen.
   Sub-Issue-Verknüpfungen lösen kein Ereignis aus; sofort sichtbar werden sie über *Actions → Pages → Run workflow*.
 - Label-Pflege im Workflow: ergänzt fehlende `art:`/`schwere:` aus den Dropdowns (nie überschreiben, Korrekturen des Teams bleiben) und hält `status:` und `schwere:` exklusiv (bei Doppelung bleibt das laut Issue-Historie zuletzt gesetzte Label).
+- Thema-Sync im Workflow: Ein Themen-Issue (Thema-Vorlage, `thema:`-Label) ist der Anker; seine Sub-Issues bekommen das Label, Meldungen mit dem Label ohne Eltern-Issue werden Sub-Issue. Hängt eine Meldung schon unter einem anderen Eltern-Issue, bleibt das (nur ein Eltern-Issue möglich), das Log warnt.
 - Lokal ansehen: `python -m http.server -d karte 8000`; ohne `issues.json` liest die Seite direkt von der GitHub-API (60 Anfragen/Stunde, ETag-Abgleich, eine Anfrage je Eltern-Issue).
   `file://` geht nicht, der OSM-Kachelserver verlangt einen Referer.
 - Beim Melden fragt die Seite die Straße per Nominatim ab und befüllt nur Titel und Geometrie vor.

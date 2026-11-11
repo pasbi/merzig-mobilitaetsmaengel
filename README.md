@@ -15,6 +15,7 @@ Gehört eine weitere Stelle zu einer bestehenden Meldung (z. B. dieselben zu eng
 Daneben misst „Entfernung messen“ die Länge einer geklickten Strecke, etwa für Umwege oder Abschnittslängen in der Beschreibung.
 
 Jede Meldung hat einen Link auf der Karte: `https://pasbi.github.io/merzig-mobilitaetsmaengel/#12` zoomt auf #12 und öffnet das Popup; beim Anklicken einer Meldung erscheint die Nummer in der Adresszeile, die URL lässt sich dann kopieren.
+Auch Filter stehen in der URL und lassen sich so teilen, z. B. `…/#thema=abstellanlagen` oder `…/#status=all&art=gefahr,regelung`; einfach filtern und die Adresszeile kopieren.
 
 Ohne Karte geht es auch direkt über [„Mangel melden“](../../issues/new/choose); die Geometrie dann als GeoJSON-`FeatureCollection` eintragen (erst Länge, dann Breite), z. B.
 `{"type":"FeatureCollection","features":[{"type":"Feature","properties":{},"geometry":{"type":"Point","coordinates":[6.6385,49.4435]}}]}`.
@@ -41,7 +42,7 @@ Weitere Label-Gruppen:
 - `schwere:` – niedrig, mittel, hoch (genau eines).
 - `zuständigkeit:` – Stadt, Landkreis, Land, Bund, privat oder unklar; bei geteilter Zuständigkeit mehrere setzen.
 - `thema:` – bündelt mehrere Meldungen zu einem Thema (z. B. `thema: einbahnstraße`); die Karte bietet dafür einen Filter.
-  Für die Struktur zusätzlich ein Eltern-Issue mit der allgemeinen Argumentation anlegen und die Einzelmeldungen als Sub-Issues zuordnen (im Eltern-Issue „Add sub-issue → Add existing issue“ oder im Kind-Issue unter „Relationships“).
+  Dazu gehört ein Themen-Issue (Vorlage „Thema“) mit der allgemeinen Argumentation; Label und Sub-Issue-Zuordnung hält eine Action synchron: Wer das Label setzt, bekommt die Meldung als Sub-Issue eingehängt, wer sie als Sub-Issue zuordnet, bekommt das Label.
 - `foto gesucht`, `messung gesucht` – Aufgaben für alle, die vor Ort vorbeikommen; nach dem Hochladen bzw. Eintragen das Label wieder entfernen.
 - `duplikat` – bereits gemeldet, im Kommentar das ursprüngliche Issue verlinken und schließen.
 

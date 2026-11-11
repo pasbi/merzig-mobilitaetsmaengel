@@ -77,7 +77,8 @@ function zeichne() {
       kontur.addTo(issueLayer);
       layer.addTo(issueLayer);
       layerVon[issue.number] = layer;
-      layer.on('popupopen', () => history.replaceState(null, '', `#${issue.number}`));
+      layer.on('popupopen', () => schreibeHash(issue.number));
+      layer.on('popupclose', () => schreibeHash());
       li.onclick = () => fokus(issue.number);
     } else if (!geo) {
       li.title += ' · ohne Ort auf der Karte';
@@ -150,9 +151,47 @@ for (const [k, a] of Object.entries(ARTEN)) {
   l.innerHTML = `<input type="checkbox" value="${k}" checked><span class="swatch" style="background:${a.farbe}"></span>${a.name}`;
   af.appendChild(l);
 }
-af.addEventListener('change', zeichne);
-document.querySelectorAll('input[name=st]').forEach(r => r.addEventListener('change', zeichne));
-$('themaFilter').addEventListener('change', zeichne);
+const filterGeaendert = () => { zeichne(); schreibeHash(); };
+af.addEventListener('change', filterGeaendert);
+document.querySelectorAll('input[name=st]').forEach(r => r.addEventListener('change', filterGeaendert));
+$('themaFilter').addEventListener('change', filterGeaendert);
+
+// ---------- Zustand in der URL ----------
+// "#12" (Kurzform) oder "#issue=12&thema=abstellanlagen&status=all&art=gefahr,regelung"; nur Abweichungen vom Standard
+function leseHash() {
+  const h = location.hash.slice(1);
+  if (/^\d+$/.test(h)) return { issue: +h };
+  const p = new URLSearchParams(h);
+  return {
+    issue: +p.get('issue') || 0,
+    thema: p.get('thema') || '',
+    status: p.get('status') || '',
+    arten: p.get('art') ? p.get('art').split(',') : null,
+  };
+}
+
+function wendeHashAn() {
+  const z = leseHash();
+  if (z.status && ['open', 'closed', 'all'].includes(z.status)) document.querySelector(`input[name=st][value=${z.status}]`).checked = true;
+  if (z.arten) document.querySelectorAll('#artFilter input').forEach(i => i.checked = z.arten.includes(i.value));
+  const sel = $('themaFilter');
+  if (z.thema && [...sel.options].some(o => o.value === `thema: ${z.thema}`)) sel.value = `thema: ${z.thema}`;
+  return z;
+}
+
+function schreibeHash(issueNr) {
+  const p = new URLSearchParams();
+  const nr = issueNr || +(leseHash().issue) || 0;
+  if (nr && layerVon[nr] && layerVon[nr].isPopupOpen()) p.set('issue', nr);
+  const thema = $('themaFilter').value;
+  if (thema) p.set('thema', thema.slice(6).trim());
+  const st = statusFilter();
+  if (st !== 'open') p.set('status', st);
+  const arten = aktiveArten();
+  if (arten.length < Object.keys(ARTEN).length) p.set('art', arten.join(','));
+  const h = p.toString().replace(/%2C/g, ',');
+  history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
+}
 
 // Themenfilter aus den vorhandenen "thema:"-Labels aufbauen; versteckt, solange es keine gibt
 function baueThemaFilter() {
@@ -173,9 +212,9 @@ async function start(force) {
     const d = await ladeIssues(force);
     issues = d.issues; datenStand = d.stand; labelFarben = d.labelFarben; ladeWarnung = d.warnung;
     baueThemaFilter();
+    const z = wendeHashAn();
     zeichne();
-    const nr = +(location.hash.match(/^#(\d+)$/) || [])[1];
-    if (nr) fokusAusLink(nr);
+    if (z.issue) fokusAusLink(z.issue);
     else if (issueLayer.getLayers().length) map.fitBounds(issueLayer.getBounds().pad(0.2), { maxZoom: 16 });
   } catch (e) {
     s.className = 'err';
@@ -203,7 +242,7 @@ function fokusAusLink(nr) {
   zeichne();
   if (!fokus(nr)) toast(`#${nr} hat keinen Ort auf der Karte.`, issue.url);
 }
-window.addEventListener('hashchange', () => { const nr = +(location.hash.match(/^#(\d+)$/) || [])[1]; if (nr) fokusAusLink(nr); });
+window.addEventListener('hashchange', () => { const z = wendeHashAn(); zeichne(); if (z.issue) fokusAusLink(z.issue); });
 
 $('btnReload').onclick = e => { e.preventDefault(); e.stopPropagation(); start(true); };
 
