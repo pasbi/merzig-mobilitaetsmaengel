@@ -27,6 +27,7 @@ const layerVon = {}; // Issue-Nummer -> Leaflet-Layer der aktuell gezeichneten I
 // ---------- Darstellung ----------
 const aktiveArten = () => [...document.querySelectorAll('#artFilter input:checked')].map(i => i.value);
 const statusFilter = () => document.querySelector('input[name=st]:checked').value;
+const labelFilter = () => [...document.querySelectorAll('#labelFilter input:checked')].map(i => i.value);
 
 function zeichne() {
   issueLayer.clearLayers();
@@ -35,6 +36,7 @@ function zeichne() {
   liste.innerHTML = '';
   const arten = aktiveArten();
   const st = statusFilter();
+  const lf = labelFilter();
   const thema = $('themaFilter').value;
   const byNr = Object.fromEntries(issues.map(i => [i.number, i]));
   let n = 0;
@@ -42,6 +44,7 @@ function zeichne() {
   const passt = issue =>
     (st === 'all' || issue.state === st) &&
     (!thema || issue.labels.includes(thema)) &&
+    (lf.length === 0 || lf.some(l => issue.labels.includes(l))) &&
     artenVon(issue).some(a => arten.includes(a));
 
   // Ein Eintrag wird gezeigt, wenn er selbst passt oder eines seiner Sub-Issues
@@ -110,6 +113,7 @@ function zeichne() {
   if (st !== 'open') aktiv.push(st === 'all' ? 'alle' : 'erledigt');
   if (arten.length < Object.keys(ARTEN).length) aktiv.push(`${arten.length} Arten`);
   if (thema) aktiv.push(thema.slice(6).trim());
+  if (lf.length) aktiv.push(lf.map(l => l.replace('status: ', '')).join(' oder '));
   $('filterHinweis').textContent = aktiv.length ? `· ${aktiv.join(', ')}` : '';
 }
 
@@ -155,6 +159,7 @@ const filterGeaendert = () => { zeichne(); schreibeHash(); };
 af.addEventListener('change', filterGeaendert);
 document.querySelectorAll('input[name=st]').forEach(r => r.addEventListener('change', filterGeaendert));
 $('themaFilter').addEventListener('change', filterGeaendert);
+document.querySelectorAll('#labelFilter input').forEach(i => i.addEventListener('change', filterGeaendert));
 
 // ---------- Zustand in der URL ----------
 // "#12" (Kurzform) oder "#issue=12&thema=abstellanlagen&status=all&art=gefahr,regelung"; nur Abweichungen vom Standard
@@ -167,6 +172,7 @@ function leseHash() {
     thema: p.get('thema') || '',
     status: p.get('status') || '',
     arten: p.get('art') ? p.get('art').split(',') : null,
+    label: p.get('label') ? p.get('label').split(',') : [],
   };
 }
 
@@ -174,6 +180,7 @@ function wendeHashAn() {
   const z = leseHash();
   if (z.status && ['open', 'closed', 'all'].includes(z.status)) document.querySelector(`input[name=st][value=${z.status}]`).checked = true;
   if (z.arten) document.querySelectorAll('#artFilter input').forEach(i => i.checked = z.arten.includes(i.value));
+  document.querySelectorAll('#labelFilter input').forEach(i => i.checked = (z.label || []).includes(i.value));
   const sel = $('themaFilter');
   if (z.thema && [...sel.options].some(o => o.value === `thema: ${z.thema}`)) sel.value = `thema: ${z.thema}`;
   return z;
@@ -187,6 +194,8 @@ function schreibeHash(issueNr) {
   if (thema) p.set('thema', thema.slice(6).trim());
   const st = statusFilter();
   if (st !== 'open') p.set('status', st);
+  const lf = labelFilter();
+  if (lf.length) p.set('label', lf.join(','));
   const arten = aktiveArten();
   if (arten.length < Object.keys(ARTEN).length) p.set('art', arten.join(','));
   const h = p.toString().replace(/%2C/g, ',');
@@ -239,6 +248,7 @@ function fokusAusLink(nr) {
   document.querySelector('input[name=st][value=all]').checked = true;
   document.querySelectorAll('#artFilter input').forEach(i => i.checked = true);
   $('themaFilter').value = '';
+  document.querySelectorAll('#labelFilter input').forEach(i => i.checked = false);
   zeichne();
   if (!fokus(nr)) toast(`#${nr} hat keinen Ort auf der Karte.`, issue.url);
 }
@@ -264,6 +274,17 @@ document.querySelectorAll('header.mobil button').forEach(b => b.onclick = () => 
   offen ? panelSchliessen() : panelZeigen(b.dataset.panel);
 });
 $('btnSchliessen').onclick = panelSchliessen;
+
+// ---------- Karte ohne Bedienelemente (Taste H): Zoom-, Layer- und Maßstab-Overlays ausblenden ----------
+function ruhigSetzen(an) {
+  document.body.classList.toggle('ruhig', an);
+}
+$('btnRuhig').onclick = () => ruhigSetzen(!document.body.classList.contains('ruhig'));
+document.addEventListener('keydown', e => {
+  if (e.key.toLowerCase() !== 'h' || e.ctrlKey || e.metaKey || e.altKey || modus) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  ruhigSetzen(!document.body.classList.contains('ruhig'));
+});
 map.on('click', () => { if (istMobil() && !modus) panelSchliessen(); });
 
 // ---------- Mangel melden ----------

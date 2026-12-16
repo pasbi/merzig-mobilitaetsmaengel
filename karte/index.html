@@ -25,6 +25,7 @@
   <div>
     <h1>Mobilitätsmängel Merzig</h1>
     <p class="muted">Gepflegt auf <a id="repoLink" href="#">GitHub</a>.</p>
+    <p style="margin-top:8px"><button id="btnRuhig" class="klein" title="Bedienelemente der Karte ein-/ausblenden (Taste H)">Karte ohne Bedienelemente (H)</button></p>
   </div>
 
   <details id="secMelden">
@@ -52,6 +53,12 @@
       <label class="chk"><input type="radio" name="st" value="open" checked> offen</label>
       <label class="chk"><input type="radio" name="st" value="closed"> erledigt</label>
       <label class="chk"><input type="radio" name="st" value="all"> alle</label>
+    </div>
+    <div id="labelFilter" class="row" style="margin-top:8px; align-items:center">
+      <span class="muted">Nur mit:</span>
+      <label class="chk"><input type="checkbox" value="foto gesucht"> Foto gesucht</label>
+      <label class="chk"><input type="checkbox" value="messung gesucht"> Messung gesucht</label>
+      <label class="chk"><input type="checkbox" value="status: unbestätigt"> unbestätigt</label>
     </div>
   </details>
 

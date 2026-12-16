@@ -133,3 +133,5 @@ header.mobil { display: none; }
   body.imModus aside #secListe { display: none; }
 }
 .messLabel { font-weight: 600; }
+/* Karte ungestört: Bedienelemente der Karte (Zoom, Kartenstil, Maßstab) ausgeblendet */
+body.ruhig .leaflet-control-container { display: none; }
